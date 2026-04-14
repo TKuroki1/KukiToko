@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Fluid Simulation | Interactive Art</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas></canvas>
+    
+    <!-- Panel de controles personalizado -->
+    <div class="controls-panel">
+        <div class="panel-header">
+            <div class="header-icon">🌀</div>
+            <div class="header-title">FLUID<br><span>SIMULATION</span></div>
+        </div>
+        
+        <div class="control-section">
+            <label class="control-label">
+                <span class="label-icon">💧</span>
+                <span>INTENSIDAD</span>
+            </label>
+            <div class="slider-wrapper">
+                <input type="range" id="intensitySlider" min="0" max="200" value="100">
+                <span class="slider-value" id="intensityValue">100%</span>
+            </div>
+        </div>
+        
+        <div class="control-section">
+            <label class="control-label">
+                <span class="label-icon">🎨</span>
+                <span>MODO COLOR</span>
+            </label>
+            <div class="color-buttons">
+                <button class="color-btn active" data-mode="colorful">🌈 PSICODÉLICO</button>
+                <button class="color-btn" data-mode="shading">✨ SOMBREADO</button>
+            </div>
+        </div>
+        
+        <div class="control-section">
+            <label class="control-label">
+                <span class="label-icon">⚙️</span>
+                <span>CALIDAD</span>
+            </label>
+            <div class="quality-buttons">
+                <button class="quality-btn" data-quality="128">BAJA</button>
+                <button class="quality-btn active" data-quality="256">MEDIA</button>
+                <button class="quality-btn" data-quality="512">ALTA</button>
+                <button class="quality-btn" data-quality="1024">ULTRA</button>
+            </div>
+        </div>
+        
+        <div class="control-section">
+            <button id="clearBtn" class="clear-button">
+                <span>🧹</span> LIMPIAR TODO
+            </button>
+        </div>
+        
+        <div class="control-section donate-section">
+            <button id="donateBtn" class="donate-button">
+                <span>❤️</span> DONAR
+            </button>
+            <div class="donate-note">paypal.me/arra102680</div>
+        </div>
+    </div>
+    
+    <div class="info-bar">
+        <span>👉 ARRASTRA EL MOUSE / DEDO PARA CREAR FLUIDO</span>
+        <span class="info-status">⚡ WEBGL FLUID SIMULATION</span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/dat.gui@0.7.9/build/dat.gui.min.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Conectar tu UI personalizada con la simulación
+        setTimeout(function() {
+            // La simulación se carga con config global
+            if (typeof config !== 'undefined') {
+                // Slider de intensidad
+                const intensitySlider = document.getElementById('intensitySlider');
+                const intensityValue = document.getElementById('intensityValue');
+                if (intensitySlider) {
+                    intensitySlider.addEventListener('input', function(e) {
+                        const val = e.target.value;
+                        intensityValue.textContent = val + '%';
+                        config.SPLAT_FORCE = parseInt(val) * 60;
+                    });
+                }
+                
+                // Botones de modo color
+                const colorBtns = document.querySelectorAll('.color-btn');
+                colorBtns.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        colorBtns.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        if (this.dataset.mode === 'colorful') {
+                            config.COLORFUL = true;
+                        } else {
+                            config.COLORFUL = false;
+                        }
+                    });
+                });
+                
+                // Botones de calidad
+                const qualityBtns = document.querySelectorAll('.quality-btn');
+                qualityBtns.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        qualityBtns.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        const quality = parseInt(this.dataset.quality);
+                        config.DYE_RESOLUTION = quality;
+                        if (typeof initFramebuffers === 'function') {
+                            initFramebuffers();
+                        }
+                    });
+                });
+                
+                // Botón limpiar
+                const clearBtn = document.getElementById('clearBtn');
+                if (clearBtn) {
+                    clearBtn.addEventListener('click', function() {
+                        if (typeof dye !== 'undefined' && dye && dye.read && dye.write) {
+                            // Limpiar texturas
+                            const temp = dye.read;
+                            dye.read = dye.write;
+                            dye.write = temp;
+                        }
+                        // También generar splats aleatorios para "limpiar" visualmente
+                        if (typeof multipleSplats === 'function') {
+                            multipleSplats(30);
+                        }
+                    });
+                }
+                
+                // Botón donar
+                const donateBtn = document.getElementById('donateBtn');
+                if (donateBtn) {
+                    donateBtn.addEventListener('click', function() {
+                        window.open('https://paypal.me/arra102680', '_blank');
+                    });
+                }
+                
+                // Ocultar la GUI original de dat.GUI
+                const guiContainer = document.querySelector('.dg.ac');
+                if (guiContainer) {
+                    guiContainer.style.display = 'none';
+                }
+                
+                console.log('UI personalizada conectada correctamente');
+            }
+        }, 100);
+    </script>
+</body>
+</html>
